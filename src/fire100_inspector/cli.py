@@ -41,6 +41,11 @@ def _print_text(device: Optional[dict], saved: Optional[dict], out: TextIO) -> N
         print("- 无法读取", file=out)
         return
     active = saved.get("active_profile")
+    profiles = saved.get("profiles", [])
+    print("- 档案列表：", file=out)
+    for profile in profiles:
+        current = "（当前）" if active and profile.get("profile") == active.get("profile") else ""
+        print("  {}: {}{}".format(profile.get("profile", "?"), profile.get("name", ""), current), file=out)
     if active:
         print("- 当前档案：{}（编号 {}）".format(active.get("name", ""), active.get("profile", "?")), file=out)
     else:
@@ -91,7 +96,7 @@ def main(
     if args.json:
         print(json.dumps(
             {"device": device, "saved_configuration": saved, "errors": errors},
-            ensure_ascii=False,
+            ensure_ascii=True,
             indent=2,
         ), file=out)
     else:

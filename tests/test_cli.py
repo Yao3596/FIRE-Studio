@@ -27,7 +27,10 @@ DEVICE_RESULT = [
 
 PROFILE_RESULT = {
     "source": "software_database",
-    "profiles": [{"profile": 1, "name": "我的专属配置 1", "status": 1}],
+    "profiles": [
+        {"profile": 1, "name": "我的专属配置 1", "status": 1},
+        {"profile": 2, "name": "备用档案", "status": 0},
+    ],
     "active_profile": {"profile": 1, "name": "我的专属配置 1", "status": 1},
     "config": {"fn_switch": "1"},
     "active_light": {"mode": 2, "name": "522", "label": "单点亮", "brightness": 5},
@@ -65,7 +68,21 @@ class CliTests(unittest.TestCase):
         self.assertIn("2.4G 接收器", out.getvalue())
         self.assertIn("原厂软件保存的配置", out.getvalue())
         self.assertIn("单点亮", out.getvalue())
+        self.assertIn("备用档案", out.getvalue())
         self.assertNotIn("设备实时配置", out.getvalue())
+
+    def test_json_can_be_redirected_to_a_cp1252_stream(self):
+        raw = io.BytesIO()
+        out = io.TextIOWrapper(raw, encoding="cp1252", errors="strict")
+        with patch("fire100_inspector.cli.detect_transports", return_value=DEVICE_RESULT), patch(
+            "fire100_inspector.cli.read_saved_profiles", return_value=PROFILE_RESULT
+        ):
+            code = main(["--json", "--db", "dummy.db"], stdout=out, stderr=io.StringIO())
+
+        out.flush()
+        payload = json.loads(raw.getvalue().decode("cp1252"))
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["saved_configuration"]["active_light"]["label"], "单点亮")
 
     def test_missing_database_still_reports_device(self):
         out = io.StringIO()

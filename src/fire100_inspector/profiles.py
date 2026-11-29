@@ -10,12 +10,13 @@ from typing import Optional
 def _read_labels(language_path: Path) -> dict:
     try:
         data = language_path.read_bytes()
-    except FileNotFoundError:
+        encoding = "utf-16" if data.startswith((BOM_UTF16_LE, BOM_UTF16_BE)) else "utf-8-sig"
+        language_text = data.decode(encoding)
+    except (OSError, UnicodeError):
         return {}
 
-    encoding = "utf-16" if data.startswith((BOM_UTF16_LE, BOM_UTF16_BE)) else "utf-8-sig"
     labels = {}
-    for line in data.decode(encoding).splitlines():
+    for line in language_text.splitlines():
         key, separator, label = line.partition("=")
         key = key.strip()
         if separator and key.isascii() and key.isdecimal() and label.strip():

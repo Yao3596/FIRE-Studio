@@ -1,6 +1,6 @@
 # FIRE-100 Read-Only Inspector Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build a Windows CLI that identifies FIRE-100's documented interfaces and reads the original application's saved configuration without changing the keyboard or database.
 
@@ -33,10 +33,10 @@
 
 **Interfaces:** Produce `detect_transports() -> list[dict]`; each dict contains `transport`, `present`, `meaning`, `instance_ids`. Parse PowerShell JSON robustly, matching exact VID/PID/MI tokens.
 
-- [ ] Write `unittest` cases for present 2.4G, present USB, unrelated receiver, and zero/single/many JSON shapes.
-- [ ] Run tests and verify expected failures.
-- [ ] Implement minimal read-only enumeration and parser.
-- [ ] Run the focused tests and confirm all pass.
+- [x] Write `unittest` cases for present 2.4G, present USB, unrelated receiver, and zero/single/many JSON shapes.
+- [x] Run tests and verify expected failures.
+- [x] Implement minimal read-only enumeration and parser.
+- [x] Run the focused tests and confirm all pass.
 
 ### Task 2: Saved profile reader
 
@@ -44,10 +44,10 @@
 
 **Interfaces:** Produce `read_saved_profiles(db_path: Path, language_path: Path | None = None) -> dict`; include `source`, `profiles`, `active_profile`, `config`, `active_light`, and `lights`.
 
-- [ ] Write `unittest` cases with temporary SQLite databases for an active profile/light, no active light, and missing DB.
-- [ ] Run tests and verify expected failures.
-- [ ] Implement read-only SQLite queries and optional `.lan` label lookup.
-- [ ] Run the focused tests and confirm all pass.
+- [x] Write `unittest` cases with temporary SQLite databases for an active profile/light, no active light, and missing DB.
+- [x] Run tests and verify expected failures.
+- [x] Implement read-only SQLite queries and optional `.lan` label lookup.
+- [x] Run the focused tests and confirm all pass.
 
 ### Task 3: CLI and live verification
 
@@ -55,7 +55,7 @@
 
 **Interfaces:** `python run.py [--json] [--db PATH] [--language PATH]` prints device and saved-profile results; exit 0 if at least one source succeeds, nonzero if neither does.
 
-- [ ] Write `unittest` cases for text/JSON source labels and partial failure.
-- [ ] Run tests and verify expected failures.
-- [ ] Implement CLI and document run commands and limitations.
-- [ ] Run the full test suite and a live read-only command on this machine; verify no original DB modification.
+- [x] Write `unittest` cases for text/JSON source labels and partial failure.
+- [x] Run tests and verify expected failures.
+- [x] Implement CLI and document run commands and limitations.
+- [x] Run the full test suite and a live read-only command on this machine; verify no original DB modification.

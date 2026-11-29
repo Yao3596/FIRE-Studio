@@ -99,6 +99,23 @@ class SavedProfilesTests(unittest.TestCase):
         self.assertEqual(result["active_light"]["name"], "522")
         self.assertNotIn("label", result["active_light"])
 
+    def test_unreadable_or_malformed_optional_language_preserves_saved_data(self):
+        unreadable = self.directory / "directory.lan"
+        unreadable.mkdir()
+        malformed_utf8 = self.directory / "malformed-utf8.lan"
+        malformed_utf8.write_bytes(b"522=\xff")
+        malformed_utf16 = self.directory / "malformed-utf16.lan"
+        malformed_utf16.write_bytes(b"\xff\xfe\x35")
+        expected = read_saved_profiles(self.database)
+
+        for language in (unreadable, malformed_utf8, malformed_utf16):
+            with self.subTest(language=language.name):
+                result = read_saved_profiles(self.database, language)
+
+                self.assertEqual(result, expected)
+                self.assertEqual(result["active_light"]["name"], "522")
+                self.assertNotIn("label", result["active_light"])
+
     def test_multiple_active_lights_in_one_profile_are_reported(self):
         with closing(sqlite3.connect(self.database)) as connection, connection:
             connection.execute("UPDATE t_light_data SET status = 1 WHERE profile = 2")

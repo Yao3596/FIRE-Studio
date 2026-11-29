@@ -1,3 +1,35 @@
 # AULA FIRE-100 Inspector
 
-只读检查 FIRE-100 连接接口和原厂软件保存的配置。
+只读检查 FIRE-100 连接接口和原厂软件保存的配置。适用于 Windows 10/11、Python 3.9+，无需安装第三方 Python 包。
+
+## 运行
+
+在此目录打开 PowerShell：
+
+```powershell
+python run.py
+python run.py --json
+```
+
+如果原厂程序安装在其他位置，可指定数据库与语言文件：
+
+```powershell
+python run.py --db 'D:\path\AULA FIRE-100_datav1.db' --language 'D:\path\2052.lan'
+```
+
+运行测试：
+
+```powershell
+python -B -m unittest discover -s tests -v
+```
+
+## 数据来源与边界
+
+- 连接信息来自 Windows PnP。工具按原厂 `config.xml` 识别有线 `0C45:800A MI_00` 和 2.4G `05AC:024F MI_03`。检测到 2.4G 接收器，不等于已经确认键盘正在与它通信。
+- 配置来自原厂软件的 SQLite 数据库，默认位于 `%LOCALAPPDATA%\AULA FIRE-100 Driver Files\db\AULA FIRE-100_datav1.db`。它是软件保存的状态，不能保证与键盘内存完全一致。
+- 工具只读数据库，不发送 HID 报文，不写入键盘，也不启动、关闭或替换原厂程序。
+- 目前没有经过验证的 FIRE-100 设备端灯效、按键或档案回读命令，因此这一版不显示“设备实时配置”。
+
+## 本机检查结果（2026-11-29）
+
+本机检测到 2.4G 接收器，没有检测到有线接口。原厂数据库的启用档案为 1，启用灯效代码 `522`，中文名称为“单点亮”。这些是检查时的快照，后续运行结果以程序实时输出为准。

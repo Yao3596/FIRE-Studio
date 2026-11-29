@@ -51,9 +51,9 @@
 
 ### Task 3: CLI and live verification
 
-**Files:** `src/fire100_inspector/cli.py`, `src/fire100_inspector/__main__.py`, `src/fire100_inspector/__init__.py`, `tests/test_cli.py`, `README.md`, `.gitignore`
+**Files:** `src/fire100_inspector/cli.py`, `src/fire100_inspector/__main__.py`, `src/fire100_inspector/__init__.py`, `run.py`, `tests/test_cli.py`, `README.md`, `.gitignore`
 
-**Interfaces:** `python -m fire100_inspector [--json] [--db PATH] [--language PATH]` prints device and saved-profile results; exit 0 if at least one source succeeds, nonzero if neither does.
+**Interfaces:** `python run.py [--json] [--db PATH] [--language PATH]` prints device and saved-profile results; exit 0 if at least one source succeeds, nonzero if neither does.
 
 - [ ] Write `unittest` cases for text/JSON source labels and partial failure.
 - [ ] Run tests and verify expected failures.

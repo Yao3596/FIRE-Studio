@@ -1,6 +1,6 @@
 # FIRE-100 Lighting Encoder Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Generate reviewable FIRE-100 wired lighting reports without sending them to the device.
 
@@ -33,10 +33,10 @@
 
 **Interfaces:** `build_lighting_reports(settings: Mapping[str, int]) -> list[dict]`; each result has `name: str`, `report: bytes` (65 bytes), `expect_ack: bool`.
 
-- [ ] Write tests asserting the exact five reports for current settings and a brightness-only difference for value 4; verify validation failures.
-- [ ] Run focused tests to observe expected failures.
-- [ ] Implement the minimal encoder.
-- [ ] Run focused tests and the full suite.
+- [x] Write tests asserting the exact five reports for current settings and a brightness-only difference for value 4; verify validation failures.
+- [x] Run focused tests to observe expected failures.
+- [x] Implement the minimal encoder.
+- [x] Run focused tests and the full suite.
 
 ### Task 2: Offline planner CLI
 
@@ -44,7 +44,7 @@
 
 **Interfaces:** `python plan_lighting.py [--brightness N] [--db PATH]` prints JSON with status `offline_unverified`, source light settings and five hex-encoded reports; no device calls.
 
-- [ ] Write tests for current row, brightness override, missing active light, and invalid override.
-- [ ] Run focused tests to observe expected failures.
-- [ ] Implement planner and update docs.
-- [ ] Run full tests and a real local dry run; verify original database hash unchanged.
+- [x] Write tests for current row, brightness override, missing active light, and invalid override.
+- [x] Run focused tests to observe expected failures.
+- [x] Implement planner and update docs.
+- [x] Run full tests and a real local dry run; verify original database hash unchanged.

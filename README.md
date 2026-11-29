@@ -9,6 +9,7 @@
 ```powershell
 python run.py
 python run.py --json
+python plan_lighting.py --brightness 4
 ```
 
 如果原厂程序安装在其他位置，可指定数据库与语言文件：
@@ -29,6 +30,7 @@ python -B -m unittest discover -s tests -v
 - 配置来自原厂软件的 SQLite 数据库，默认位于 `%LOCALAPPDATA%\AULA FIRE-100 Driver Files\db\AULA FIRE-100_datav1.db`。它是软件保存的状态，不能保证与键盘内存完全一致。
 - 工具只读数据库，不发送 HID 报文，不写入键盘，也不启动、关闭或替换原厂程序。
 - 目前没有经过验证的 FIRE-100 设备端灯效、按键或档案回读命令，因此这一版不显示“设备实时配置”。
+- `plan_lighting.py` 仅根据原厂数据库生成有线灯效报文计划。`--brightness 4` 只改变计划中的数值，不向键盘发送报文，也不修改数据库。
 
 ## 本机检查结果（2026-11-29）
 

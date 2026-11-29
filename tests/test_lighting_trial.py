@@ -48,7 +48,7 @@ class LightingTrialTests(unittest.TestCase):
         self.assertEqual(result["target_errors"], [])
         self.assertEqual(result["restore_errors"], [])
         self.assertFalse(result["interrupted"])
-        self.assertTrue(result["restored"])
+        self.assertTrue(result["restore_sequence_ok"])
 
     def test_bad_target_ack_still_sends_full_restore_sequence(self):
         transport = RecordingTransport([0, 1, 1, 1, 1, 1])
@@ -58,7 +58,7 @@ class LightingTrialTests(unittest.TestCase):
         self.assertEqual(len(transport.reports), 10)
         self.assertEqual(len(result["target_errors"]), 1)
         self.assertEqual(result["restore_errors"], [])
-        self.assertTrue(result["restored"])
+        self.assertTrue(result["restore_sequence_ok"])
 
     def test_keyboard_interrupt_during_hold_still_restores(self):
         transport = RecordingTransport()
@@ -72,7 +72,7 @@ class LightingTrialTests(unittest.TestCase):
         self.assertEqual(len(transport.reports), 10)
         self.assertEqual(transport.reports[7][10], 5)
         self.assertTrue(result["interrupted"])
-        self.assertTrue(result["restored"])
+        self.assertTrue(result["restore_sequence_ok"])
 
     def test_restore_ack_failure_is_reported(self):
         transport = RecordingTransport([1, 1, 1, 0, 1, 1])
@@ -82,7 +82,7 @@ class LightingTrialTests(unittest.TestCase):
         self.assertEqual(len(transport.reports), 10)
         self.assertEqual(result["target_errors"], [])
         self.assertEqual(len(result["restore_errors"]), 1)
-        self.assertFalse(result["restored"])
+        self.assertFalse(result["restore_sequence_ok"])
 
     def test_invalid_target_sends_nothing(self):
         transport = RecordingTransport()
@@ -113,7 +113,7 @@ class LightingTrialTests(unittest.TestCase):
         self.assertEqual(len(transport.reports), 10)
         self.assertEqual(len(result["target_errors"]), 1)
         self.assertEqual(result["restore_errors"], [])
-        self.assertTrue(result["restored"])
+        self.assertTrue(result["restore_sequence_ok"])
 
 
 if __name__ == "__main__":

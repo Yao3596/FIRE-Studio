@@ -27,11 +27,20 @@ SAVED = {
 class TrialCliTests(unittest.TestCase):
     def test_process_guard_recognizes_only_the_oem_executable(self):
         running = subprocess.CompletedProcess([], 0, '"DeviceDriver.exe","33284","Console"\n', "")
-        unrelated = subprocess.CompletedProcess([], 0, '"Other.exe","123","Console"\n', "")
+        absent = subprocess.CompletedProcess([], 0, "INFO: No tasks are running which match the specified criteria.\n", "")
         with patch("trial_brightness.subprocess.run", return_value=running):
             self.assertTrue(is_oem_running())
-        with patch("trial_brightness.subprocess.run", return_value=unrelated):
+        with patch("trial_brightness.subprocess.run", return_value=absent):
             self.assertFalse(is_oem_running())
+
+    def test_process_guard_rejects_empty_or_unexpected_success_output(self):
+        for output in ("", '"Other.exe","123","Console"\n', "unexpected output\n"):
+            with self.subTest(output=output), patch(
+                "trial_brightness.subprocess.run",
+                return_value=subprocess.CompletedProcess([], 0, output, ""),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "无法确认"):
+                    is_oem_running()
 
     def test_process_guard_fails_closed_when_tasklist_fails(self):
         failure = subprocess.CompletedProcess([], 1, "", "access denied")
@@ -69,12 +78,14 @@ class TrialCliTests(unittest.TestCase):
         ), patch("trial_brightness.find_wired_control_path", return_value="hid-path"), patch(
             "trial_brightness.WiredControl", return_value=nullcontext(object())
         ), patch("trial_brightness.run_trial", return_value={
-            "target_errors": [], "restore_errors": [], "interrupted": False, "restored": True
+            "target_errors": [], "restore_errors": [], "interrupted": False, "restore_sequence_ok": True
         }):
             code = main(["--trial", "--brightness", "4", "--db", "dummy.db"], stdout=out, stderr=io.StringIO())
 
         self.assertEqual(code, 0)
-        self.assertIn("已恢复", out.getvalue())
+        self.assertIn("恢复报文", out.getvalue())
+        self.assertIn("目视确认", out.getvalue())
+        self.assertNotIn("原值已恢复", out.getvalue())
 
     def test_restoration_failure_is_prominent(self):
         err = io.StringIO()
@@ -83,7 +94,7 @@ class TrialCliTests(unittest.TestCase):
         ), patch("trial_brightness.find_wired_control_path", return_value="hid-path"), patch(
             "trial_brightness.WiredControl", return_value=nullcontext(object())
         ), patch("trial_brightness.run_trial", return_value={
-            "target_errors": [], "restore_errors": ["USB disconnected"], "interrupted": False, "restored": False
+            "target_errors": [], "restore_errors": ["USB disconnected"], "interrupted": False, "restore_sequence_ok": False
         }):
             code = main(["--trial", "--brightness", "4", "--db", "dummy.db"], stdout=io.StringIO(), stderr=err)
 

@@ -35,8 +35,19 @@ def is_oem_running() -> bool:
         raise RuntimeError("无法检查原厂程序是否运行：{}".format(exc)) from exc
     if result.returncode:
         raise RuntimeError("无法检查原厂程序是否运行：{}".format(result.stderr.strip()))
-    rows = csv.reader(io.StringIO(result.stdout))
-    return any(row and row[0].casefold() == "devicedriver.exe" for row in rows)
+    output = result.stdout.strip()
+    if output.casefold() == "info: no tasks are running which match the specified criteria.":
+        return False
+    try:
+        rows = list(csv.reader(io.StringIO(output), strict=True))
+    except csv.Error as exc:
+        raise RuntimeError("无法确认原厂程序是否运行：tasklist 输出格式错误") from exc
+    if rows and all(
+        len(row) >= 2 and row[0].casefold() == "devicedriver.exe" and row[1].isdigit()
+        for row in rows
+    ):
+        return True
+    raise RuntimeError("无法确认原厂程序是否运行：tasklist 返回了意外内容")
 
 
 def main(
@@ -75,16 +86,16 @@ def main(
         print("亮度测试未完成：{}".format(exc), file=err)
         return 1
 
-    if not result["restored"]:
-        print("恢复失败：{}。请用原厂软件重新应用原配置。".format("; ".join(result["restore_errors"])), file=err)
+    if not result["restore_sequence_ok"]:
+        print("恢复失败：报文发送或 ACK 检查出错：{}。请用原厂软件重新应用原配置。".format("; ".join(result["restore_errors"])), file=err)
         return 2
     if result["target_errors"]:
-        print("目标亮度发送有误，但原值已恢复：{}".format("; ".join(result["target_errors"])), file=err)
+        print("目标亮度报文发送或 ACK 检查有误：{}。恢复报文未报错，请目视确认实际亮度。".format("; ".join(result["target_errors"])), file=err)
         return 1
     if result["interrupted"]:
-        print("测试已中断，原值已恢复。", file=err)
+        print("测试已中断，恢复报文未报错；请目视确认实际亮度。", file=err)
         return 130
-    print("亮度往返测试已完成，原值已恢复。请确认灯光是否曾短暂变化。", file=out)
+    print("亮度往返测试已完成，恢复报文发送及 ACK 检查未报错。请目视确认实际亮度，以及灯光是否曾短暂变化。", file=out)
     return 0
 
 

@@ -1,6 +1,6 @@
 # AULA FIRE-100 Inspector
 
-只读检查 FIRE-100 连接接口和原厂软件保存的配置。适用于 Windows 10/11、Python 3.9+，无需安装第三方 Python 包。
+检查 FIRE-100 连接接口和原厂软件保存的配置，并提供显式启用的有线亮度往返测试。适用于 Windows 10/11、Python 3.9+，无需安装第三方 Python 包。
 
 ## 运行
 
@@ -28,7 +28,7 @@ python -B -m unittest discover -s tests -v
 
 - 连接信息来自 Windows PnP。工具按原厂 `config.xml` 识别有线 `0C45:800A MI_00` 和 2.4G `05AC:024F MI_03`。检测到 2.4G 接收器，不等于已经确认键盘正在与它通信。
 - 配置来自原厂软件的 SQLite 数据库，默认位于 `%LOCALAPPDATA%\AULA FIRE-100 Driver Files\db\AULA FIRE-100_datav1.db`。它是软件保存的状态，不能保证与键盘内存完全一致。
-- 工具只读数据库，不发送 HID 报文，不写入键盘，也不启动、关闭或替换原厂程序。
+- `run.py` 只读数据库和 Windows 设备信息，不发送 HID 报文；`plan_lighting.py` 只生成离线计划。只有显式运行 `trial_brightness.py --trial` 才会向键盘发送灯效报文。所有命令都不写原厂数据库，也不启动、关闭或替换原厂程序。
 - 目前没有经过验证的 FIRE-100 设备端灯效、按键或档案回读命令，因此这一版不显示“设备实时配置”。
 - `plan_lighting.py` 仅根据原厂数据库生成有线灯效报文计划。`--brightness 4` 只改变计划中的数值，不向键盘发送报文，也不修改数据库。
 
@@ -41,7 +41,7 @@ python plan_lighting.py --brightness 4
 python trial_brightness.py --trial --brightness 4
 ```
 
-没有 `--trial` 时，测试程序不会访问硬件；原厂程序仍运行时也会拒绝发送。设备返回 ACK 不能单独证明灯光效果正确，请观察是否曾短暂变化。如果程序提示恢复失败，重新打开原厂软件并应用原配置。
+没有 `--trial` 时，测试程序不会访问硬件；原厂程序仍运行时也会拒绝发送。当前保存的“单点亮”灯效需要按键才容易观察，测试的 3 秒内可按几下键。设备返回 ACK 不能单独证明灯光效果正确；即使恢复报文未报错，也请目视确认最终亮度。如果程序提示恢复失败，重新打开原厂软件并应用原配置。
 
 ## 本机检查结果（2026-11-29）
 

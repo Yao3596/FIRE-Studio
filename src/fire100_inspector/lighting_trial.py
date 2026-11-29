@@ -65,5 +65,5 @@ def run_trial(
         "target_errors": target_errors,
         "restore_errors": restore_errors,
         "interrupted": interrupted,
-        "restored": not restore_errors,
+        "restore_sequence_ok": not restore_errors,
     }

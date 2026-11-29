@@ -14,6 +14,7 @@
 
 - No HID API calls or original database writes in the encoder or planner.
 - Report 0 is 65 bytes with prefix `00 04 18`; report 1 prefix `00 04 13` and byte 9=`01`; report 2 field positions and `AA 55` trailer follow the spec; reports 3/4 prefixes `00 04 02` and `00 04 F0`.
+- Validate mode `0..19` from the installed database, colorful `0..1` as a conservative switch, brightness/speed `0..5` from installed layout, direction `0..255`, and color `0..0xFFFFFF`.
 - Output is labeled `offline_unverified`, never device-applied or hardware-verified.
 - Python 3.9+ and no external dependencies.
 

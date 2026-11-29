@@ -42,6 +42,7 @@ def main(
         if light is None:
             raise ValueError("原厂配置库没有启用灯效")
         original = {key: light[key] for key in _FIELDS}
+        build_lighting_reports(original)
         proposed = original.copy()
         if args.brightness is not None:
             proposed["brightness"] = args.brightness

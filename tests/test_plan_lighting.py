@@ -75,6 +75,28 @@ class PlanLightingTests(unittest.TestCase):
         self.assertEqual(out.getvalue(), "")
         self.assertIn("brightness", err.getvalue())
 
+    def test_override_does_not_hide_invalid_saved_brightness(self):
+        out = io.StringIO()
+        err = io.StringIO()
+        saved = {**SAVED, "active_light": {**SAVED["active_light"], "brightness": 99}}
+        with patch("plan_lighting.read_saved_profiles", return_value=saved):
+            code = main(["--brightness", "4", "--db", "dummy.db"], stdout=out, stderr=err)
+
+        self.assertEqual(code, 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("brightness", err.getvalue())
+
+    def test_override_rejects_non_json_saved_brightness_cleanly(self):
+        out = io.StringIO()
+        err = io.StringIO()
+        saved = {**SAVED, "active_light": {**SAVED["active_light"], "brightness": b"\x05"}}
+        with patch("plan_lighting.read_saved_profiles", return_value=saved):
+            code = main(["--brightness", "4", "--db", "dummy.db"], stdout=out, stderr=err)
+
+        self.assertEqual(code, 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("brightness", err.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

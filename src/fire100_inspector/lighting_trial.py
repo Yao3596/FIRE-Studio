@@ -30,19 +30,14 @@ def _send_sequence(reports: list[dict], transport, sleep: Callable[[float], None
     return errors
 
 
-def run_trial(
-    original: Mapping[str, int],
-    target_brightness: int,
+def _run_report_trial(
+    original_reports: list[dict],
+    target_reports: list[dict],
     transport,
-    hold_seconds: float = 3.0,
-    sleep: Callable[[float], None] = time.sleep,
+    hold_seconds: float,
+    sleep: Callable[[float], None],
 ) -> dict:
-    """Send target lighting, hold briefly, then send the saved original lighting."""
-    original_reports = build_lighting_reports(original)
-    if target_brightness == original["brightness"]:
-        raise ValueError("Target brightness must differ from the saved brightness")
-    target = dict(original, brightness=target_brightness)
-    target_reports = build_lighting_reports(target)
+    """Send validated reports, then attempt the full original sequence."""
     if not isinstance(hold_seconds, (int, float)) or not 0 <= hold_seconds <= 10:
         raise ValueError("hold_seconds must be from 0 to 10")
 
@@ -67,3 +62,35 @@ def run_trial(
         "interrupted": interrupted,
         "restore_sequence_ok": not restore_errors,
     }
+
+
+def run_trial(
+    original: Mapping[str, int],
+    target_brightness: int,
+    transport,
+    hold_seconds: float = 3.0,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict:
+    """Send target brightness, then attempt to restore saved lighting."""
+    original_reports = build_lighting_reports(original)
+    if target_brightness == original["brightness"]:
+        raise ValueError("Target brightness must differ from the saved brightness")
+    target = dict(original, brightness=target_brightness)
+    target_reports = build_lighting_reports(target)
+    return _run_report_trial(original_reports, target_reports, transport, hold_seconds, sleep)
+
+
+def run_mode_trial(
+    original: Mapping[str, int],
+    target_mode: int,
+    transport,
+    hold_seconds: float = 5.0,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict:
+    """Send target lighting mode, then attempt to restore saved mode."""
+    original_reports = build_lighting_reports(original)
+    if target_mode == original["mode"]:
+        raise ValueError("Target mode must differ from the saved mode")
+    target = dict(original, mode=target_mode)
+    target_reports = build_lighting_reports(target)
+    return _run_report_trial(original_reports, target_reports, transport, hold_seconds, sleep)

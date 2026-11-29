@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from fire100_inspector.lighting_trial import run_trial
+from fire100_inspector.lighting_trial import run_mode_trial, run_trial
 
 
 ORIGINAL = {
@@ -32,6 +32,67 @@ class RecordingTransport:
 
 
 class LightingTrialTests(unittest.TestCase):
+    def test_mode_trial_changes_only_mode_and_restores_after_five_seconds(self):
+        transport = RecordingTransport()
+        sleeps = []
+
+        result = run_mode_trial(ORIGINAL, 1, transport, sleep=sleeps.append)
+
+        self.assertEqual(len(transport.reports), 10)
+        self.assertEqual(transport.reports[2][1], 1)
+        self.assertEqual(transport.reports[7][1], 2)
+        target_reports = b"".join(transport.reports[:5])
+        restore_reports = b"".join(transport.reports[5:])
+        differing_positions = [
+            index for index, (target, original) in enumerate(zip(target_reports, restore_reports))
+            if target != original
+        ]
+        self.assertEqual(differing_positions, [2 * 65 + 1])
+        self.assertEqual(sleeps, [0.035] * 8 + [5.0] + [0.035] * 8)
+        self.assertEqual(result["target_errors"], [])
+        self.assertEqual(result["restore_errors"], [])
+        self.assertTrue(result["restore_sequence_ok"])
+
+    def test_mode_trial_restores_after_target_write_error(self):
+        class FailModeWrite(RecordingTransport):
+            def set_feature(self, report):
+                super().set_feature(report)
+                if len(self.reports) == 3:
+                    raise OSError("mode write failed")
+
+        transport = FailModeWrite()
+
+        result = run_mode_trial(ORIGINAL, 1, transport, hold_seconds=0, sleep=lambda _: None)
+
+        self.assertEqual(len(transport.reports), 10)
+        self.assertEqual(transport.reports[7][1], 2)
+        self.assertEqual(len(result["target_errors"]), 1)
+        self.assertTrue(result["restore_sequence_ok"])
+
+    def test_mode_trial_restores_after_interrupt_during_hold(self):
+        transport = RecordingTransport()
+
+        def interrupt_hold(seconds):
+            if seconds == 5.0:
+                raise KeyboardInterrupt
+
+        result = run_mode_trial(ORIGINAL, 1, transport, sleep=interrupt_hold)
+
+        self.assertEqual(len(transport.reports), 10)
+        self.assertEqual(transport.reports[7][1], 2)
+        self.assertTrue(result["interrupted"])
+        self.assertTrue(result["restore_sequence_ok"])
+
+    def test_mode_trial_rejects_invalid_or_unchanged_mode_before_write(self):
+        transport = RecordingTransport()
+
+        with self.assertRaisesRegex(ValueError, "mode"):
+            run_mode_trial(ORIGINAL, 20, transport, sleep=lambda _: None)
+        with self.assertRaisesRegex(ValueError, "mode"):
+            run_mode_trial(ORIGINAL, 2, transport, sleep=lambda _: None)
+
+        self.assertEqual(transport.reports, [])
+
     def test_successful_trial_sends_target_then_original_and_checks_acks(self):
         transport = RecordingTransport()
         sleeps = []

@@ -55,3 +55,11 @@ F108 Pro 的[协议笔记](https://github.com/parsiya/f108-pro/blob/main/ai-docs
 ## 首次有线实机测试
 
 2026-11-29，在用户用原厂软件明确设为亮度第 5 档并退出后，独立程序向有线 `0C45:800A MI_03` 控制集合发送一次完整的 5→4→5 往返序列。十次 SetFeature 和六次 GetFeature ACK 检查均未报错；测试后，原厂 SQLite 文件的 SHA-256 与测试前相同，接口仍在线。用户观察到最终亮度为第 5 档，但测试窗口内没有看到灯光强度变化。**因此尚未证实亮度写入有效**；ACK 只说明该接口回应了这些请求。测试时原厂保存的灯效为“单点亮”（mode 2），5→4 的视觉差异也可能太小，需进一步区分。
+
+## 同品牌资料适用性（2026-11-30）
+
+- [狼蛛官网网页驱动页](https://www.aulacn.com/index/index/webdriver.html)只说识别“兼容设备”；[官方驱动下载列表](https://www.aulacn.com/index/index/search.html?keyword=%E7%8B%BC%E8%9B%9B)将 FIRE-100 列为 `AULA FIRE-100 Driver-1.0.0.0.exe`。用户确认 FIRE-100 不受官方网页驱动支持，本项目继续分析本机原厂 EXE，不假设有可用的 WebHID 实现。
+- [F75/F87 的逆向协议](https://github.com/vndarkblue/aula-keybind/blob/main/docs/PROTOCOL.md)使用 `258A:010C`、Report ID 6、520 字节。它与本机控制接口的 `0C45:800A`、Report ID 0、65 字节不同，不能直接套用命令或颜色表格式。
+- [L99 的实机协议记录](https://github.com/gavindi/Aula_L99_Linux/blob/main/tools/aula_l99_hacky/README.md)使用相同的有线和接收器 VID:PID；其有线 `04 18`、`04 13`、`04 02`、`04 F0`、效果块字段及 ACK 位置与 FIRE-100 原厂 EXE 静态分析相符。[F108 Pro 的逆向记录](https://github.com/parsiya/f108-pro/blob/main/ai-docs/hid-protocol.md)也描述了相同的有线布局，并指出错误数据仍可能得到 ACK。这些是交叉印证，不代替 FIRE-100 的可见实测。
+- L99 的 `EEEF:268A` CDC 串口屏幕不能照搬到 FIRE-100：本机在线设备中未见该接口；目前识别到的屏幕通道是 `0C45:800A MI_02`、4097 字节 HID Output。具体屏幕命令仍未验证。
+- [F99 Pro 的原项目](https://github.com/xx12ek/aula-f99-pro-hub/blob/main/docs/PROTOCOL.md)记载了其 2.4G 灯效写入，因此“2.4G 一律只能读”不成立；但它的 `3554:FA09`、20 字节协议不适用于本机 `05AC:024F`、33 字节接收器。`0C45` 的 VID 也不足以确定 FIRE-100 的具体主控型号，不据此发送 ISP 或升级命令。

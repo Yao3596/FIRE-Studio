@@ -1,3 +1,8 @@
 __pycache__/
 *.py[cod]
 .venv/
+build/
+dist/
+.ruff_cache/
+# Optional local photograph supplied by the keyboard owner
+src/fire100_inspector/manual.jpg

@@ -1,0 +1,8 @@
+FIRE-100 USB · 2026-12-16T23:26:18
+Windows USB descriptors · SONiX USB Keyboard · 0C45:800A · bcdDevice 0111 · MI_02 and MI_03 matched, same container
+FIRE Studio saved font selection = digital. One explicit RTC sync. No image or firmware command.
+TX[0:12] 00 04 18 00 00 00 00 00 00 00 00 00   RX[0:12] 00 04 18 00 01 00 00 00 00 00 00 00   len=65   diff_indices=[4]   71.3ms
+TX[0:12] 00 04 28 00 00 00 00 00 00 01 00 00   RX[0:12] 00 04 28 00 01 00 00 00 00 01 00 00   len=65   diff_indices=[4]   71.3ms
+TX[0:12] 00 00 01 5a 1a 0c 10 17 1a 12 00 03   RX[0:12] 00 00 01 5a 1a 0c 10 17 1a 12 00 03   len=65   diff_indices=[]   71.7ms
+TX[0:12] 00 04 02 00 00 00 00 00 00 00 00 00   RX[0:12] 00 04 02 00 01 00 00 00 00 00 00 00   len=65   diff_indices=[4]   71.4ms
+Clock data echoed and commit acknowledged. Sent local time 2026-12-16 23:26:18. No verification of LCD appearance.

@@ -180,17 +180,17 @@ class _WindowsApi:
         self._kernel.CloseHandle.restype = wintypes.BOOL
 
         self._hid.HidD_GetAttributes.argtypes = [wintypes.HANDLE, ctypes.POINTER(_HidAttributes)]
-        self._hid.HidD_GetAttributes.restype = wintypes.BOOL
+        self._hid.HidD_GetAttributes.restype = ctypes.c_ubyte
         self._hid.HidD_GetPreparsedData.argtypes = [wintypes.HANDLE, ctypes.POINTER(ctypes.c_void_p)]
-        self._hid.HidD_GetPreparsedData.restype = wintypes.BOOL
+        self._hid.HidD_GetPreparsedData.restype = ctypes.c_ubyte
         self._hid.HidD_FreePreparsedData.argtypes = [ctypes.c_void_p]
-        self._hid.HidD_FreePreparsedData.restype = wintypes.BOOL
+        self._hid.HidD_FreePreparsedData.restype = ctypes.c_ubyte
         self._hid.HidP_GetCaps.argtypes = [ctypes.c_void_p, ctypes.POINTER(_HidCaps)]
         self._hid.HidP_GetCaps.restype = wintypes.LONG
         self._hid.HidD_SetFeature.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.ULONG]
-        self._hid.HidD_SetFeature.restype = wintypes.BOOL
+        self._hid.HidD_SetFeature.restype = ctypes.c_ubyte
         self._hid.HidD_GetFeature.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.ULONG]
-        self._hid.HidD_GetFeature.restype = wintypes.BOOL
+        self._hid.HidD_GetFeature.restype = ctypes.c_ubyte
 
     @staticmethod
     def _error(function: str) -> OSError:
@@ -250,32 +250,42 @@ class _WindowsApi:
     def describe(self, path: str) -> tuple[int, int, int, int, int]:
         handle = self._open(path, 0)
         try:
-            attributes = _HidAttributes()
-            attributes.size = ctypes.sizeof(attributes)
-            if not self._hid.HidD_GetAttributes(handle, ctypes.byref(attributes)):
-                raise self._error("HidD_GetAttributes")
-            preparsed = ctypes.c_void_p()
-            if not self._hid.HidD_GetPreparsedData(handle, ctypes.byref(preparsed)):
-                raise self._error("HidD_GetPreparsedData")
-            try:
-                caps = _HidCaps()
-                status = self._hid.HidP_GetCaps(preparsed, ctypes.byref(caps))
-                if status != _HIDP_STATUS_SUCCESS:
-                    raise OSError(status, "HidP_GetCaps failed")
-                return (
-                    attributes.vendor_id,
-                    attributes.product_id,
-                    caps.usage_page,
-                    caps.usage,
-                    caps.feature_report_bytes,
-                )
-            finally:
-                self._hid.HidD_FreePreparsedData(preparsed)
+            return self._describe_handle(handle)
         finally:
             self.close(handle)
 
+    def _describe_handle(self, handle) -> tuple[int, int, int, int, int]:
+        attributes = _HidAttributes()
+        attributes.size = ctypes.sizeof(attributes)
+        if not self._hid.HidD_GetAttributes(handle, ctypes.byref(attributes)):
+            raise self._error("HidD_GetAttributes")
+        preparsed = ctypes.c_void_p()
+        if not self._hid.HidD_GetPreparsedData(handle, ctypes.byref(preparsed)):
+            raise self._error("HidD_GetPreparsedData")
+        try:
+            caps = _HidCaps()
+            status = self._hid.HidP_GetCaps(preparsed, ctypes.byref(caps))
+            if status != _HIDP_STATUS_SUCCESS:
+                raise OSError(status, "HidP_GetCaps failed")
+            return (
+                attributes.vendor_id,
+                attributes.product_id,
+                caps.usage_page,
+                caps.usage,
+                caps.feature_report_bytes,
+            )
+        finally:
+            self._hid.HidD_FreePreparsedData(preparsed)
+
     def open_control(self, path: str):
-        return self._open(path, 0xC0000000)  # GENERIC_READ | GENERIC_WRITE
+        handle = self._open(path, 0xC0000000)  # GENERIC_READ | GENERIC_WRITE
+        try:
+            if not _is_control_collection(path, self._describe_handle(handle)):
+                raise OSError("USB control collection changed before opening")
+            return handle
+        except BaseException:
+            self.close(handle)
+            raise
 
     def close(self, handle) -> None:
         if not self._kernel.CloseHandle(handle):

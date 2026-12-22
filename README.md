@@ -1,58 +1,40 @@
-# AULA FIRE-100 Inspector
+# FIRE Studio · 狼蛛 FIRE-100
 
-检查 FIRE-100 连接接口和原厂软件保存的配置，并提供显式启用的有线灯效与亮度往返测试。适用于 Windows 10/11、Python 3.9+，无需安装第三方 Python 包。
+FIRE Studio 是为 **AULA FIRE-100** 制作的非官方 Windows 键盘配置工具。可以在虚拟键盘上调灯、检测按键，让背光跟着音乐变化，也能用 USB 给彩屏校时、上传 GIF 动画。
 
-## 运行
+**[下载 Windows x64 版](https://github.com/Yao3596/FIRE-Studio/releases/latest)**　·　[使用指南](docs/usage.md)　·　[快捷键说明书](docs/FIRE-100-guide.pdf)　·　[反馈问题](https://github.com/Yao3596/FIRE-Studio/issues)
 
-在此目录打开 PowerShell：
+![FIRE Studio 灯效设置，贵族银机身与多彩背光](docs/studio-lighting-074.png)
 
-```powershell
-python run.py
-python run.py --json
-python plan_lighting.py --brightness 4
-```
+## 第一次使用
 
-如果原厂程序安装在其他位置，可指定数据库与语言文件：
+1. 下载发布页中的 `FIRE-Studio-0.7.4-Windows-x64.zip`，解压到固定目录。程序可直接运行，无需安装 Python 或原厂驱动。
+2. 确认键盘型号为 **FIRE-100**，退出旧版 FIRE Studio 和原厂驱动的托盘进程。首次使用建议接上 USB 数据线并切到有线档。
+3. 打开 `FIRE Studio 0.7.4.exe`。在「灯效设置」选中模式或颜色即可同步。「保存本地方案」用于下次复用。
 
-```powershell
-python run.py --db 'D:\path\AULA FIRE-100_datav1.db' --language 'D:\path\2052.lan'
-```
+## 不同连接能做什么
 
-运行测试：
+| 功能 | USB 有线 | 2.4G 接收器 | 蓝牙 |
+| --- | --- | --- | --- |
+| 普通灯效、亮度和速度 | 支持 | 支持 | 仅预览 |
+| 多色渐变、逐键分区 | 支持临时显示 | 仅预览 | 仅预览 |
+| 后台音乐律动 | 自定义配色 | 11 种内置配色 | 仅预览 |
+| 前台键位检测 | 支持 | 支持 | 支持 |
+| 电量 | 暂无可靠百分比 | 接收器查询 | Windows 缓存 |
+| 小屏校时和 GIF 上传 | 支持 | 不支持 | 不支持 |
 
-```powershell
-python -B -m unittest discover -s tests -v
-```
+- **音乐律动**可收至托盘运行。停止时可恢复软件已确认的灯效或指定方案。用 Fn 改过的灯效暂时无法自动读回。
+- **改键和宏**支持用虚拟键盘选键、本地编辑和导入导出，暂不能写入键盘。
+- **小屏 GIF** 在贵族银实机上已验证循环播放。画面尺寸为 240 × 135 像素。上传会覆盖唯一的图片槽，请保留原文件。内置时钟的字体和配色暂不能修改。
 
-## 数据来源与边界
+## 让彩屏跟上电脑时间
 
-- 连接信息来自 Windows PnP。工具按原厂 `config.xml` 识别有线 `0C45:800A MI_00` 和 2.4G `05AC:024F MI_03`。检测到 2.4G 接收器，不等于已经确认键盘正在与它通信。
-- 配置来自原厂软件的 SQLite 数据库，默认位于 `%LOCALAPPDATA%\AULA FIRE-100 Driver Files\db\AULA FIRE-100_datav1.db`。它是软件保存的状态，不能保证与键盘内存完全一致。
-- `run.py` 只读数据库和 Windows 设备信息，不发送 HID 报文；`plan_lighting.py` 只生成离线计划。只有显式运行 `trial_brightness.py --trial` 或 `trial_mode.py --trial` 才会向键盘发送灯效报文。所有命令都不写原厂数据库，也不启动、关闭或替换原厂程序。
-- 目前没有经过验证的 FIRE-100 设备端灯效、按键或档案回读命令，因此这一版不显示“设备实时配置”。
-- `plan_lighting.py` 仅根据原厂数据库生成有线灯效报文计划。`--brightness 4` 只改变计划中的数值，不向键盘发送报文，也不修改数据库。
+在「小屏幕 → 电脑时钟」下方勾选 **USB 自动校时** 和 **登录后静默启动**。两项默认关闭。开启后，登录 Windows 会在托盘运行，USB 连接、电脑唤醒和每小时空闲时都会尝试校时。只同步时间和日期，保留已有 GIF。
 
-## 有线亮度往返测试
+[查看开关位置与走时排查](docs/screen-upload.md#自动校时和误差排查) · [音乐和托盘](docs/music-view.md) · [电量记录](docs/battery-watch.md)
 
-测试程序会先将亮度设为目标值，停留 3 秒，再发送原厂数据库中保存的原亮度。它不会修改数据库。先运行离线计划并确认原值，再保存并正常退出原厂 `DeviceDriver.exe`，保持 USB 有线连接：
+## 项目说明
 
-```powershell
-python plan_lighting.py --brightness 4
-python trial_brightness.py --trial --brightness 4
-```
+本项目由社区独立开发，仅适配 FIRE-100。其他键盘可能共用设备标识，请勿跨型号写入。截图使用模拟连接状态。提交问题时请注明软件版本、连接方式和复现步骤，遮挡设备地址与个人信息。
 
-没有 `--trial` 时，测试程序不会访问硬件；原厂程序仍运行时也会拒绝发送。当前保存的“单点亮”灯效需要按键才容易观察，测试的 3 秒内可按几下键。设备返回 ACK 不能单独证明灯光效果正确；即使恢复报文未报错，也请目视确认最终亮度。如果程序提示恢复失败，重新打开原厂软件并应用原配置。
-
-## 有线灯效切换测试
-
-当前原厂数据库保存的活动灯效是 mode 2“单点亮”，mode 1“静态恒亮”的其他灯效参数与其相同。下面的实验命令会切到静态恒亮 5 秒，再尝试恢复单点亮；只支持这对已核对的模式。测试前正常退出原厂软件，并确认键盘通过 USB 数据线连接：
-
-```powershell
-python trial_mode.py --trial --mode 1
-```
-
-若 2.4G 接收器也插着，先暂时拔下，并确认键盘仍可通过 USB 输入。目视确认是否曾持续亮灯，以及最终是否回到原来的单点亮。ACK 成功只能说明设备回应，不等于灯效已变化。
-
-## 本机检查结果（2026-11-29）
-
-本机检测到 2.4G 接收器；用户随后接入 USB 数据线并切到有线档，工具也检测到有线接口。原厂数据库的启用档案为 1，启用灯效代码 `522`，中文名称为“单点亮”。这些是检查时的快照，后续运行结果以程序实时输出为准。接口细节见 [协议证据](docs/protocol-evidence.md)。
+[源码运行与打包](docs/usage.md#从源码运行或打包) · [协议和实测记录](docs/protocol-evidence.md) · [开发进度](docs/ROADMAP.md) · [第三方组件与许可](THIRD_PARTY_NOTICES.md)
